@@ -86,7 +86,7 @@ function SearchUPI() {
       try {
         const data = await api.getAwareness();
         if (isMounted) {
-          const dynamicItems = data.items || [];
+          const dynamicItems = data.awareness || [];
           setAwarenessItems([...dynamicItems, ...DEFAULT_AWARENESS]);
         }
       } catch {

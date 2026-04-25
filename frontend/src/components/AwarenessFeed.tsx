@@ -21,7 +21,7 @@ function AwarenessFeed() {
     if (isRefresh) setLoading(true);
     try {
       const data = await api.getAwareness();
-      setItems(data.items || []);
+      setItems(data.awareness || []);
     } catch {
       setItems([
         {
@@ -51,7 +51,7 @@ function AwarenessFeed() {
     const load = async () => {
       try {
         const data = await api.getAwareness();
-        if (isMounted) setItems(data.items || []);
+        if (isMounted) setItems(data.awareness || []);
       } catch {
         if (isMounted) {
           setItems([

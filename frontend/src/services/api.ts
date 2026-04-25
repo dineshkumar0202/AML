@@ -29,24 +29,106 @@ async function request<T>(
   return res.json();
 }
 
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface Rule {
+  id: number;
+  rule_id: string;
+  description: string;
+  source: string;
+  category: string;
+}
+
+export interface LoginLog {
+  id: number;
+  user_id?: number;
+  user_name?: string;
+  email: string;
+  ip_address: string;
+  user_agent: string;
+  timestamp: string;
+  status: 'SUCCESS' | 'FAILED';
+}
+
+export interface FeedbackStats {
+  total_feedback: number;
+  true_positives: number;
+  false_positives: number;
+  accuracy: number;
+}
+
+export interface NewsItem {
+  id: number;
+  title: string;
+  source: string;
+  date: string;
+  summary: string;
+  url: string;
+}
+
+export interface Alert {
+  id: number;
+  severity: 'high' | 'medium' | 'low';
+  type: string;
+  message: string;
+  timestamp: string;
+}
+
+export interface AwarenessItem {
+  id: number;
+  title: string;
+  source: string;
+  description: string;
+  tags: string;
+  date: string;
+}
+
+export interface UPITransaction {
+  transaction_id: string;
+  amount: number;
+  status: string;
+  risk_score: number;
+  sender_upi: string;
+  receiver_upi: string;
+  timestamp: string | null;
+}
+
+export interface UPISearchResult {
+  upi_id: string;
+  risk_score: number;
+  risk_level: 'HIGH' | 'MEDIUM' | 'LOW';
+  risk_flags: string[];
+  summary: {
+    total_sent: number;
+    total_received: number;
+    transaction_count: number;
+  };
+  recent_transactions: UPITransaction[];
+}
+
 export const api = {
   // Auth
   login: (email: string, password: string) =>
-    request<{ access_token: string; user: any }>("/api/auth/login", {
+    request<{ access_token: string; user: User }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     }),
 
   register: (name: string, email: string, password: string) =>
-    request<{ access_token: string; user: any }>("/api/auth/register", {
+    request<{ access_token: string; user: User }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify({ name, email, password }),
     }),
 
-  me: () => request<any>("/api/auth/me"),
+  me: () => request<User>("/api/auth/me"),
 
   // Dashboard
-  dashboardStats: () => request<any>("/api/dashboard/stats"),
+  dashboardStats: () => request<Record<string, number>>("/api/dashboard/stats"),
 
   // Analysis
   analyzeTransaction: (data: {
@@ -55,19 +137,19 @@ export const api = {
     amount: number;
     timestamp?: string;
   }) =>
-    request<any>("/api/analyze/", { method: "POST", body: JSON.stringify(data) }),
+    request<UPISearchResult>("/api/analyze/", { method: "POST", body: JSON.stringify(data) }),
 
   // UPI Search
   searchUPI: (upiId: string) =>
-    request<any>(`/api/search/upi/${encodeURIComponent(upiId)}`),
+    request<UPISearchResult>(`/api/search/upi/${encodeURIComponent(upiId)}`),
 
   // Admin
-  listRules: () => request<any>("/api/admin/rules"),
+  listRules: () => request<{ rules: Rule[] }>("/api/admin/rules"),
   addRule: (data: { description: string; source: string; category: string }) =>
-    request<any>("/api/admin/rules", { method: "POST", body: JSON.stringify(data) }),
+    request<Rule>("/api/admin/rules", { method: "POST", body: JSON.stringify(data) }),
   deleteRule: (ruleId: string) =>
-    request<any>(`/api/admin/rules/${ruleId}`, { method: "DELETE" }),
-  listLogins: () => request<any>("/api/admin/logins"),
+    request<{ message: string }>(`/api/admin/rules/${ruleId}`, { method: "DELETE" }),
+  listLogins: () => request<{ logins: LoginLog[] }>("/api/admin/logins"),
 
   // Feedback
   submitFeedback: (data: {
@@ -75,19 +157,19 @@ export const api = {
     is_true_positive: boolean;
     comments?: string;
   }) =>
-    request<any>("/api/feedback/", { method: "POST", body: JSON.stringify(data) }),
-  feedbackStats: () => request<any>("/api/feedback/stats"),
+    request<unknown>("/api/feedback/", { method: "POST", body: JSON.stringify(data) }),
+  feedbackStats: () => request<FeedbackStats>("/api/feedback/stats"),
 
   // Feeds
-  news: () => request<any>("/api/feeds/news"),
-  alerts: () => request<any>("/api/feeds/alerts"),
+  news: () => request<{ news: NewsItem[] }>("/api/feeds/news"),
+  alerts: () => request<{ alerts: Alert[] }>("/api/feeds/alerts"),
   addAlert: (data: { severity: string; type: string; message: string }) =>
-    request<any>("/api/feeds/alerts", { method: "POST", body: JSON.stringify(data) }),
+    request<Alert>("/api/feeds/alerts", { method: "POST", body: JSON.stringify(data) }),
   addNews: (data: { title: string; source: string; summary: string; url?: string }) =>
-    request<any>("/api/feeds/news", { method: "POST", body: JSON.stringify(data) }),
-  getAwareness: () => request<any>("/api/feeds/awareness"),
+    request<NewsItem>("/api/feeds/news", { method: "POST", body: JSON.stringify(data) }),
+  getAwareness: () => request<{ awareness: AwarenessItem[] }>("/api/feeds/awareness"),
   addAwareness: (data: { title: string; source: string; description: string; tags: string }) =>
-    request<any>("/api/feeds/awareness", { method: "POST", body: JSON.stringify(data) }),
+    request<AwarenessItem>("/api/feeds/awareness", { method: "POST", body: JSON.stringify(data) }),
 
   // Data upload
   uploadTransactions: (file: File) => {
@@ -101,3 +183,4 @@ export const api = {
     }).then((r) => r.json());
   },
 };
+

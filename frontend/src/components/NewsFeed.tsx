@@ -41,7 +41,12 @@ function NewsFeed() {
     }
   };
 
-  useEffect(() => { fetchAll(); }, []);
+  useEffect(() => {
+    const load = async () => {
+      await fetchAll();
+    };
+    load();
+  }, []);
 
   return (
     <div className="space-y-6">

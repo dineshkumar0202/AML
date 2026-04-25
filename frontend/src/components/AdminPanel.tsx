@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Settings, Plus, Trash2, Shield, Loader2, CheckCircle2, XCircle, Newspaper, BellRing, User, BookOpen, Tag } from 'lucide-react';
+import { Settings, Plus, Trash2, Shield, CheckCircle2, XCircle, Newspaper, BellRing, User, BookOpen } from 'lucide-react';
 import { api } from '../services/api';
 
 interface Rule {
@@ -69,7 +69,12 @@ function AdminPanel() {
     }
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    const load = async () => {
+      await fetchData();
+    };
+    load();
+  }, []);
 
   const addRule = async () => {
     if (!newRule.description || !newRule.source || !newRule.category) {
@@ -84,8 +89,9 @@ function AdminPanel() {
       setShowRuleForm(false);
       fetchData();
       setTimeout(() => setSuccess(''), 4000);
-    } catch (e: any) {
-      setError(e.message || 'Failed to add rule.');
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Failed to add rule.';
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -103,8 +109,9 @@ function AdminPanel() {
       setNewAlert({ severity: 'medium', type: '', message: '' });
       setShowAlertForm(false);
       setTimeout(() => setSuccess(''), 4000);
-    } catch (e: any) {
-      setError(e.message || 'Failed to add alert.');
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Failed to add alert.';
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -122,8 +129,9 @@ function AdminPanel() {
       setNewNews({ title: '', source: '', summary: '', url: '' });
       setShowNewsForm(false);
       setTimeout(() => setSuccess(''), 4000);
-    } catch (e: any) {
-      setError(e.message || 'Failed to add news.');
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Failed to add news.';
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -141,8 +149,9 @@ function AdminPanel() {
       setNewAware({ title: '', source: '', description: '', tags: '' });
       setShowAwareForm(false);
       setTimeout(() => setSuccess(''), 4000);
-    } catch (e: any) {
-      setError(e.message || 'Failed to add awareness item.');
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Failed to add awareness item.';
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -153,8 +162,9 @@ function AdminPanel() {
     try {
       await api.deleteRule(ruleId);
       setRules(rules.filter(r => r.rule_id !== ruleId));
-    } catch (e: any) {
-      setError(e.message || 'Failed to delete rule.');
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Failed to delete rule.';
+      setError(message);
     }
   };
 

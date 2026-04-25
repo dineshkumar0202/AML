@@ -24,15 +24,19 @@ function LoginActivity() {
     try {
       const data = await api.listLogins();
       setLogins(data.logins || []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load login history. Are you an admin?');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to load login history. Are you an admin?';
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchLogins();
+    const load = async () => {
+      await fetchLogins();
+    };
+    load();
   }, []);
 
   return (
