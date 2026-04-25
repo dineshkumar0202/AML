@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+pandas
+chromadb
+langchain
+langchain-community
+sentence-transformers
+python-multipart
+sqlalchemy
+pydantic[email]
+requests
+python-dotenv
+python-jose[cryptography]
+passlib[bcrypt]
+pytest
+pytest-asyncio
+httpx
